@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>吉卜力公園 (模擬作品)</title>
+    <style>
+        /* --- 1. 全局設定 (CSS Reset & 字體) --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: #fcfaf2; 
+            font-family: "Times New Roman", "Yu Mincho", "HiraMinProN-W3", serif;
+            color: #2f4f4f;
+            line-height: 1.8;
+            position: relative;
+        }
+
+        a {
+            text-decoration: none;
+            color: #2f4f4f;
+            transition: opacity 0.3s;
+        }
+
+        a:hover {
+            opacity: 0.7;
+        }
+
+        /* --- 2. Hero Header (大圖+圓形按鈕) --- */
+        .hero-header {
+            width: 100%;
+            height: 80vh; 
+            /* 請確保 images 資料夾中有此圖片，或自行替換 */
+            background-image: url('images/front.jpg'); 
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            gap: 80px;
+        }
+
+        /* LOGO */
+        .hero-logo {
+            font-size: 4.5rem;
+            font-weight: bold;
+            letter-spacing: 5px;
+            color: #fff;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.6);
+            text-align: center;
+        }
+
+        /* 圓形導覽列容器 */
+        .hero-nav-container {
+            display: flex;
+            gap: 50px;
+        }
+
+        /* 圓形按鈕樣式 */
+        .nav-bubble {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 130px;
+            height: 130px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border: 3px solid #2f4f4f;
+            border-radius: 50%;
+            text-align: center;
+            font-size: 1.4rem; 
+            font-weight: bold;
+            color: #2f4f4f;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+        }
+
+        .nav-bubble:hover {
+            background-color: #e6b422;
+            color: #fff;
+            border-color: #e6b422;
+            transform: translateY(-10px) scale(1.1);
+        }
+
+        /* --- 3. 共用容器設定 --- */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section-wrapper {
+            padding: 80px 0;
+            border-bottom: 1px dashed #ccc;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 2rem;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background-color: #e6b422;
+            margin: 15px auto 0;
+        }
+
+        /* 錨點偏移設定 */
+        .anchor-target {
+            scroll-margin-top: 150px; 
+        }
+
+        /* --- 4. 參觀資訊 (Grid 2x2) --- */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; 
+            gap: 40px;
+            margin-bottom: 50px;
+            background: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .info-item h3 {
+            color: #e6b422;
+            margin-bottom: 15px;
+            border-left: 4px solid #2f4f4f;
+            padding-left: 10px;
+        }
+
+        /* Area Selector */
+        .area-nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .area-btn {
+            padding: 10px 25px;
+            background-color: transparent;
+            border: 1px solid #2f4f4f;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .area-btn:hover, .area-btn.active {
+            background-color: #2f4f4f;
+            color: #fff;
+        }
+
+        .area-display {
+            display: flex;
+            background-color: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            min-height: 400px;
+        }
+
+        .area-img { flex: 1; background-color: #ddd; }
+        .area-img img { width: 100%; height: 100%; object-fit: cover; }
+        .area-info { flex: 1; padding: 40px; display: flex; flex-direction: column; justify-content: center; }
+        .area-info h3 { font-size: 1.8rem; margin-bottom: 20px; color: #e6b422; }
+
+        /* --- 5. 門票資訊 --- */
+        .ticket-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .ticket-card {
+            background: #fff;
+            border: 1px solid #eee;
+            padding: 30px;
+            text-align: center;
+            border-radius: 8px;
+            transition: transform 0.3s;
+        }
+
+        .ticket-card:hover {
+            transform: translateY(-5px);
+            border-color: #e6b422;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .ticket-card h4 { font-size: 1.2rem; margin-bottom: 10px; }
+        .price { font-size: 1.5rem; color: #e6b422; font-weight: bold; margin: 10px 0; }
+
+        .buy-btn-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .buy-btn {
+            display: inline-block;
+            background-color: #e6b422;
+            color: white;
+            padding: 15px 50px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(230, 180, 34, 0.4);
+            transition: transform 0.2s, background-color 0.2s;
+            cursor: pointer;
+        }
+
+        .buy-btn:hover {
+            background-color: #d4a010;
+            transform: scale(1.05);
+        }
+
+        /* --- 6. Q&A 區塊 --- */
+        .qa-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .qa-item {
+            background-color: #fff;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .qa-question {
+            padding: 20px;
+            background-color: #fff;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            border-left: 5px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .qa-question:hover {
+            background-color: #f9f9f9;
+            border-left: 5px solid #e6b422;
+        }
+
+        .toggle-icon {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #e6b422;
+        }
+
+        .qa-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background-color: #fdfdfd;
+            border-top: 1px solid #eee;
+        }
+
+        .qa-answer p {
+            padding: 20px;
+            color: #555;
+        }
+
+        .qa-item.active .qa-answer {
+            max-height: 200px; 
+        }
+        
+        .qa-item .toggle-icon::before { content: "+"; }
+        .qa-item.active .toggle-icon::before { content: "−"; }
+
+        /* --- 7. Back to Top 按鈕 --- */
+        #backToTop {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: #2f4f4f;
+            color: #fff;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s;
+            z-index: 2000;
+            pointer-events: none;
+        }
+
+        #backToTop.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #backToTop:hover {
+            background-color: #e6b422;
+            transform: translateY(-5px);
+        }
+
+        /* --- 8. Footer (往上展開版) --- */
+        footer {
+            background-color: #f4f4f4;
+            color: #333;
+            /* 【修改處】大幅減少留白，只保留基本間距 */
+            padding: 30px 0 20px; 
+            margin-top: 0;
+            border-top: 1px solid #ddd;
+        }
+
+        .footer-menu-container {
+            display: flex;
+            justify-content: center;
+            gap: 60px; /* 大項目之間的間距 */
+            margin-bottom: 0;
+            position: relative;
+        }
+
+        .menu-col {
+            position: relative; /* 讓子選單可以根據此定位 */
+            text-align: center;
+        }
+
+        .menu-title {
+            font-size: 1.2rem;
+            color: #2f4f4f;
+            border-bottom: 2px solid #e6b422;
+            padding-bottom: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            display: inline-block;
+            transition: color 0.3s;
+        }
+
+        .menu-col:hover .menu-title {
+            color: #e6b422;
+        }
+
+        /* 下拉選單樣式 (改為往上 Drop-up) */
+        .submenu {
+            list-style: none;
+            position: absolute;
+            
+            /* 【修改處】改為定位在父元素的上方 */
+            bottom: 100%; 
+            left: 50%;
+            transform: translateX(-50%); /* 水平置中 */
+            
+            background-color: #fff;
+            min-width: 180px;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.1); /* 陰影改為向上 */
+            border-radius: 8px;
+            padding: 10px 0;
+            
+            /* 增加與標題的間距，避免貼太緊 */
+            margin-bottom: 12px; 
+            
+            /* 隱藏設定 */
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        /* 滑鼠移上去時顯示選單 (微動畫) */
+        .menu-col:hover .submenu {
+            opacity: 1;
+            visibility: visible;
+            /* 可選：微微升起的動畫效果，若不需要可拿掉 transform */
+            transform: translateX(-50%) translateY(-5px); 
+        }
+
+        .submenu li {
+            padding: 0;
+        }
+
+        .submenu a {
+            display: block;
+            padding: 10px 20px;
+            font-size: 0.95rem;
+            color: #555;
+            white-space: nowrap; /* 防止文字換行 */
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .submenu a:hover {
+            background-color: #fcfaf2;
+            color: #e6b422;
+        }
+        
+        /* 裝飾：小三角形 (改為指向下方) */
+        .submenu::before {
+            content: '';
+            position: absolute;
+            
+            /* 【修改處】定位在選單方塊的底部 */
+            bottom: -6px; 
+            left: 50%;
+            transform: translateX(-50%);
+            
+            /* 【修改處】繪製倒三角形 */
+            border-width: 6px 6px 0 6px; 
+            border-style: solid;
+            /* 顏色：上方有色，下方透明 */
+            border-color: #fff transparent transparent transparent; 
+        }
+
+        /* RWD */
+        @media (max-width: 768px) {
+            .hero-header { height: auto; padding: 60px 20px; }
+            .hero-logo { font-size: 3rem; }
+            .hero-nav-container { flex-direction: column; gap: 20px; }
+            .nav-bubble { width: 100px; height: 100px; font-size: 1.1rem; }
+            .area-display { flex-direction: column; }
+            .area-img { height: 250px; }
+            .info-grid { grid-template-columns: 1fr; } 
+
+            /* Footer Mobile */
+            .footer-menu-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .menu-col {
+                width: 100%;
+                border-bottom: 1px solid #eee;
+                padding-bottom: 10px;
+            }
+
+            .submenu {
+                position: static; /* 手機版不使用懸浮 */
+                transform: none;
+                box-shadow: none;
+                opacity: 1;
+                visibility: visible;
+                display: none; /* 預設隱藏，Hover 顯示 */
+                background-color: transparent;
+                text-align: center;
+                padding-top: 10px;
+                margin-bottom: 0;
+            }
+
+            .menu-col:hover .submenu {
+                display: block;
+                transform: none;
+            }
+            
+            .submenu::before { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="hero-header" id="top-anchor">
+        <div class="hero-logo">GHIBLI PARK</div>
+        
+        <nav class="hero-nav-container">
+            <a href="#visit" class="nav-bubble">參觀</a>
+            <a href="#tickets" class="nav-bubble">門票</a>
+            <a href="#qa" class="nav-bubble">Q&A</a>
+        </nav>
+    </header>
+
+    <section id="visit" class="section-wrapper">
+        <div class="container">
+            <h2 class="section-title">參觀資訊</h2>
+            
+            <div class="info-grid">
+                <div class="info-item anchor-target" id="info-hours">
+                    <h3>營業時間</h3>
+                    <p>平日：10:00 - 17:00</p>
+                    <p>週末與假日：09:00 - 17:00</p>
+                    <p>每週二休園</p>
+                </div>
+
+                <div class="info-item anchor-target" id="info-dining">
+                    <h3>餐飲服務</h3>
+                    <p>園區內提供多樣化特色餐飲，包含：</p>
+                    <p>三明治、義大利麵、麵包、飲料、湯、西式料理、甜點等。</p>
+                </div>
+
+                <div class="info-item">
+                    <h3>地址</h3>
+                    <p>愛知縣長久手市茨迴間乙1533-1</p>
+                    <p>愛・地球博記念公園內</p>
+                </div>
+
+                <div class="info-item anchor-target" id="info-traffic">
+                    <h3>交通方式</h3>
+                    <p>愛・地球博記念公園駅 下車即達</p>
+                    <p>提供接駁巴士服務 (東部丘陵線)</p>
+                </div>
+            </div>
+
+            <h3 id="area-intro" class="anchor-target" style="text-align:center; margin-bottom:20px; color:#2f4f4f;">園區區域介紹</h3>
+            <div class="area-nav">
+                <button class="area-btn active" data-area="warehouse" onclick="updateArea(event, 'warehouse')">吉卜力大倉庫</button>
+                <button class="area-btn" data-area="youth" onclick="updateArea(event, 'youth')">青春之丘</button>
+                <button class="area-btn" data-area="dondoko" onclick="updateArea(event, 'dondoko')">Dondoko 之森</button>
+                <button class="area-btn" data-area="mononoke" onclick="updateArea(event, 'mononoke')">魔法故里</button>
+                <button class="area-btn" data-area="witches" onclick="updateArea(event, 'witches')">魔女之谷</button>
+            </div>
+
+            <div class="area-display">
+                <div class="area-img">
+                    <img id="display-image" src="images/storehouse.jpg" alt="Area Image">
+                </div>
+                <div class="area-info">
+                    <h3 id="display-title">吉卜力大倉庫</h3>
+                    <p id="display-desc">
+                        這是一個充滿奇蹟與秘密的室內設施。展示了過去吉卜力作品的秘密，還有孩子們可以玩耍的遊樂場。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="tickets" class="section-wrapper">
+        <div class="container">
+            <h2 class="section-title">門票資訊</h2>
+            <div class="ticket-grid">
+                <div class="ticket-card">
+                    <h4>大散步券 Premium</h4>
+                    <p class="price">¥7,300</p>
+                    <p>包含所有區域與建築內部參觀。</p>
+                </div>
+                <div class="ticket-card">
+                    <h4>大散步券 Day Pass</h4>
+                    <p class="price">¥3,500</p>
+                    <p>參觀吉卜力大倉庫與戶外區域。</p>
+                </div>
+                <div class="ticket-card">
+                    <h4>散步券 Sanpo</h4>
+                    <p class="price">¥1,500</p>
+                    <p>僅限戶外公園區域。</p>
+                </div>
+            </div>
+            
+            <div class="buy-btn-container">
+                <a href="#" class="buy-btn">前往購票頁面</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="qa" class="section-wrapper anchor-target">
+        <div class="container qa-container">
+            <h2 class="section-title">Q&A</h2>
+            
+            <div class="qa-item">
+                <div class="qa-question" onclick="toggleQA(this)">
+                    <span>Q1. 嬰兒車可以使用嗎？</span>
+                    <span class="toggle-icon"></span>
+                </div>
+                <div class="qa-answer">
+                    <p>A: 園區內大部分戶外區域可以使用嬰兒車，但在進入室內展館（如吉卜力大倉庫）時，需將嬰兒車停放在指定區域。</p>
+                </div>
+            </div>
+
+            <div class="qa-item">
+                <div class="qa-question" onclick="toggleQA(this)">
+                    <span>Q2. 園區內可以攜帶寵物嗎？</span>
+                    <span class="toggle-icon"></span>
+                </div>
+                <div class="qa-answer">
+                    <p>A: 除導盲犬、聽導犬等輔助犬外，園區內禁止攜帶寵物入內。</p>
+                </div>
+            </div>
+
+            <div class="qa-item">
+                <div class="qa-question" onclick="toggleQA(this)">
+                    <span>Q3. 門票可以現場購買嗎？</span>
+                    <span class="toggle-icon"></span>
+                </div>
+                <div class="qa-answer">
+                    <p>A: 吉卜力公園採完全預約制，請務必事前在網路上購票，現場無售票窗口。</p>
+                </div>
+            </div>
+
+            <div class="qa-item">
+                <div class="qa-question" onclick="toggleQA(this)">
+                    <span>Q4. 是否有置物櫃？</span>
+                    <span class="toggle-icon"></span>
+                </div>
+                <div class="qa-answer">
+                    <p>A: 是的，主要入口處與大倉庫附近皆設有投幣式置物櫃。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="backToTop" onclick="scrollToTop()">TOP</div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-menu-container">
+                
+                <div class="menu-col">
+                    <h4 class="menu-title">參觀資訊</h4>
+                    <ul class="submenu">
+                        <li><a href="#info-hours">營業時間</a></li>
+                        <li><a href="#info-traffic">交通指引</a></li>
+                        <li><a href="#tickets">票價</a></li>
+                    </ul>
+                </div>
+
+                <div class="menu-col">
+                    <h4 class="menu-title">吉卜力公園</h4>
+                    <ul class="submenu">
+                        <li><a href="javascript:void(0)" onclick="jumpToArea('warehouse')">吉卜力大倉庫</a></li>
+                        <li><a href="javascript:void(0)" onclick="jumpToArea('youth')">青春之丘</a></li>
+                        <li><a href="javascript:void(0)" onclick="jumpToArea('dondoko')">Dondoko之森</a></li>
+                        <li><a href="javascript:void(0)" onclick="jumpToArea('mononoke')">魔法故里</a></li>
+                        <li><a href="javascript:void(0)" onclick="jumpToArea('witches')">魔女之谷</a></li>
+                    </ul>
+                </div>
+
+                <div class="menu-col">
+                    <h4 class="menu-title">商店 / 餐飲</h4>
+                    <ul class="submenu">
+                        <li><a href="#info-dining">咖啡廳</a></li>
+                        <li><a href="#info-dining">空飛烤箱</a></li>
+                    </ul>
+                </div>
+
+                <div class="menu-col">
+                    <h4 class="menu-title">相關連結</h4>
+                    <ul class="submenu">
+                        <li><a href="#">公園設施介紹</a></li>
+                        <li><a href="#qa">常見問題 Q&A</a></li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 1. 園區切換資料
+        var areaData = {
+            'warehouse': {
+                title: '吉卜力大倉庫',
+                desc: '這是一個充滿奇蹟與秘密的室內設施。展示了過去吉卜力作品的秘密，還有孩子們可以玩耍的遊樂場。',
+                img: 'images/storehouse.jpg'
+            },
+            'youth': {
+                title: '青春之丘',
+                desc: '這裡矗立著《耳機傾聽》中的地球屋。您可以從高處俯瞰整個公園的美景。',
+                img: 'images/cat.jpg'
+            },
+            'dondoko': {
+                title: 'Dondoko 之森',
+                desc: '穿過森林小徑，您會發現《龍貓》中小月與小梅的家。這裡充滿了自然的氣息。',
+                img: 'images/dragoncat.jpg'
+            },
+            'mononoke': {
+                title: '魔法故里',
+                desc: '受到《魔法公主》啟發的區域，在這裡您可以體驗傳統的里山風景與炭燒體驗。',
+                img: 'images/spirit.jpg'
+            },
+            'witches': {
+                title: '魔女之谷',
+                desc: '這裡有《魔女宅急便》的麵包店與《霍爾的移動城堡》。充滿魔法氛圍的歐式小鎮。',
+                img: 'images/majic.jpg'
+            }
+        };
+
+        // 普通點擊按鈕更新
+        function updateArea(event, areaKey) {
+            var data = areaData[areaKey];
+            if(data) {
+                document.getElementById('display-title').textContent = data.title;
+                document.getElementById('display-desc').textContent = data.desc;
+                document.getElementById('display-image').src = data.img;
+
+                var allBtns = document.querySelectorAll('.area-btn');
+                allBtns.forEach(btn => btn.classList.remove('active'));
+                if(event && event.target) {
+                    event.target.classList.add('active');
+                }
+            }
+        }
+
+        // Footer 專用：跳轉並切換
+        function jumpToArea(areaKey) {
+            // 1. 滑動到該區塊
+            var section = document.getElementById('area-intro');
+            if(section) {
+                section.scrollIntoView({behavior: 'smooth'});
+            }
+
+            // 2. 更新內容
+            var data = areaData[areaKey];
+            if(data) {
+                document.getElementById('display-title').textContent = data.title;
+                document.getElementById('display-desc').textContent = data.desc;
+                document.getElementById('display-image').src = data.img;
+
+                // 3. 更新按鈕 Active 狀態
+                var allBtns = document.querySelectorAll('.area-btn');
+                allBtns.forEach(btn => {
+                    btn.classList.remove('active');
+                    if(btn.getAttribute('data-area') === areaKey) {
+                        btn.classList.add('active');
+                    }
+                });
+            }
+        }
+
+        // 2. Q&A 切換
+        function toggleQA(element) {
+            var parent = element.parentElement;
+            parent.classList.toggle('active');
+        }
+
+        // 3. Back to Top 功能
+        window.onscroll = function() {
+            var btn = document.getElementById("backToTop");
+            if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+                btn.classList.add("show");
+            } else {
+                btn.classList.remove("show");
+            }
+        };
+
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+    </script>
+
+</body>
+</html>
